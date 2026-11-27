@@ -1,6 +1,11 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse
 from .models import NFT
+from decimal import Decimal, InvalidOperation
+
+
+
+
 
 
 CART_SESSION_ID = 'cart'
@@ -94,16 +99,22 @@ def cart_detail(request):
 def update_cart_quantity(request, nft_id):
     cart = _get_cart(request)
     str_id = str(nft_id)
-    qty = int(request.POST.get('quantity', 1))
-    if str_id in cart:
-        if qty > 0:
-            cart[str_id]['quantity'] = qty
-        else:
-            del cart[str_id]
-        request.session[CART_SESSION_ID] = cart
-        request.session.modified = True
-    return redirect('cart_detail')
 
+    if str_id not in cart:
+        return redirect("cart_detail")
+
+    try:
+        quantity = int(request.POST.get("quantity", 1))
+    except(ValueError, TypeError):
+        quantity = 1
+
+    if quantity > 0:
+        cart[str_id]["quantity"] = quantity
+    else:
+        cart.pop(str_id, None)
+    request.session.modified = True
+
+    return redirect("cart_detail.html")
 def empty_cart(request):
     request.session[CART_SESSION_ID] = {}
     request.session.modified = True

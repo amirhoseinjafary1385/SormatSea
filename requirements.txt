@@ -1,6 +1,5 @@
 django
-
-
-
-
-
+django-allauth
+pillow
+requests
+django-iranian-payment

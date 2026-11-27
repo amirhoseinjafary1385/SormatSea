@@ -21,19 +21,6 @@ from .models import NFT, CartItem
 from django.http import HttpResponse
 from django.views.decorators.csrf import csrf_exempt
 
-from django_iranian_payment import services
-from django.shortcuts import redirect
-
-
-
-def initiate_cart_payment(request):
-    payment,  redirect_url = services.start_payment(
-        "zarinpal",
-        callback_url = "https://localhost:8000/payment/verify/",
-        return_url = "https://localhost:8000/payment/success/",
-    )
-
-
 @login_required
 def wallet_disconnect(request):
     if 'wallet_address' in request.session:

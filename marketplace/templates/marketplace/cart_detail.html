@@ -1,12 +1,17 @@
+
 {% extends 'marketplace/base.html' %}
+
 {% block content %}
 
 <div class="container mt-5">
+
     <h2 class="mb-4 text-center">🛒 سبد خرید شما</h2>
 
     {% if cart_items %}
+
     <div class="table-responsive">
         <table class="table table-bordered table-hover align-middle text-center">
+
             <thead class="table-dark">
                 <tr>
                     <th>تصویر</th>
@@ -17,116 +22,205 @@
                     <th>عملیات</th>
                 </tr>
             </thead>
+
             <tbody>
                 {% for item in cart_items %}
                 <tr>
+
+                    <!-- NFT Image -->
                     <td>
-                        <img src="{{ item.nft.image.url }}" alt="{{ item.nft.title }}" 
-                             class="img-thumbnail" style="width: 60px; height: 60px; object-fit: cover;">
-                    </td>
-                    <td>
-                        <a href="{% url 'nft_detail' item.nft.slug %}" class="text-decoration-none fw-bold">
-                            {{ item.nft.title }}
-                        </a>
-                        <div class="text-muted small mt-1">دسته: {{ item.nft.category.name }}</div>
-                        <div class="text-muted small mt-1">سازنده: {{ item.nft.creator.username }}</div>
-                        {% if item.nft.collection %}
-                          <div class="text-muted small mt-1">کالکشن: {{ item.nft.collection.name }}</div>
+                        {% if item.nft.image %}
+                        <img src="{{ item.nft.image.url }}"
+                             alt="{{ item.nft.title }}"
+                             class="img-thumbnail"
+                             style="width: 75px; height: 75px; object-fit: cover;">
+                        {% else %}
+                        <span class="text-muted">بدون تصویر</span>
                         {% endif %}
                     </td>
+
+                    <!-- NFT Information -->
                     <td>
-                        <div class="d-flex justify-content-center align-items-center">
-                            <a href="{% url 'remove_single_from_cart' item.nft.id %}" 
-                               class="btn btn-sm btn-outline-secondary px-2 py-0">-</a>
-                            <span class="mx-2">{{ item.quantity }}</span>
-                            <a href="{% url 'add_to_cart' item.nft.id %}" 
-                               class="btn btn-sm btn-outline-secondary px-2 py-0">+</a>
+                        <a href="{% url 'marketplace:nft_detail' slug=item.nft.slug %}"
+                           class="text-decoration-none fw-bold">
+                            {{ item.nft.title }}
+                        </a>
+
+                        <div class="text-muted small mt-1">
+                            دسته:
+                            {% if item.nft.category %}
+                                {{ item.nft.category.name }}
+                            {% else %}
+                                بدون دسته
+                            {% endif %}
                         </div>
-                    </td>
-                    <td>{{ item.nft.price|floatformat:"-2g" }} {{ item.nft.currency }}</td>
-                    <td class="fw-bold">{{ item.subtotal|floatformat:"-2g" }} {{ item.nft.currency }}</td>
-                    <td>
-                        <a href="{% url 'remove_from_cart' item.nft.id %}" 
-                           class="btn btn-sm btn-danger" title="حذف از سبد">
-                            <i class="bi bi-trash"></i>
+
+                        <div class="text-muted small mt-1">
+                            سازنده:
+                            {% if item.nft.creator %}
+                                {{ item.nft.creator.username }}
+                            {% else %}
+                                نامشخص
+                            {% endif %}
+                        </div>
+
+                        <a href="{% url 'marketplace:nft_detail' slug=item.nft.slug %}"
+                           class="btn btn-sm btn-outline-primary mt-2">
+                            مشاهده محصول
                         </a>
                     </td>
+
+                    <!-- Quantity -->
+                    <td>
+                        <div class="d-flex justify-content-center align-items-center">
+
+                            <form method="post"
+                                  action="{% url 'marketplace:update_cart_quantity' item.nft.id %}">
+                                {% csrf_token %}
+                                <input type="hidden"
+                                       name="quantity"
+                                       value="{{ item.quantity|add:'-1' }}">
+                                <button type="submit"
+                                        class="btn btn-sm btn-outline-secondary"
+                                        {% if item.quantity <= 1 %}disabled{% endif %}>
+                                    -
+                                </button>
+                            </form>
+
+                            <span class="mx-3 fw-bold">
+                                {{ item.quantity }}
+                            </span>
+
+                            <form method="post"
+                                  action="{% url 'marketplace:update_cart_quantity' item.nft.id %}">
+                                {% csrf_token %}
+                                <input type="hidden"
+                                       name="quantity"
+                                       value="{{ item.quantity|add:'1' }}">
+                                <button type="submit"
+                                        class="btn btn-sm btn-outline-secondary">
+                                    +
+                                </button>
+                            </form>
+
+                        </div>
+                    </td>
+
+                    <!-- Unit Price -->
+                    <td>
+                        {{ item.unit_price|floatformat:2 }}
+                        {{ item.nft.currency }}
+                    </td>
+
+                    <!-- Subtotal -->
+                    <td class="fw-bold">
+                        {{ item.subtotal|floatformat:2 }}
+                        {{ item.nft.currency }}
+                    </td>
+
+                    <!-- Remove -->
+                    <td>
+                        <form method="post"
+                              action="{% url 'marketplace:remove_from_cart' item.nft.id %}">
+                            {% csrf_token %}
+                            <button type="submit"
+                                    class="btn btn-sm btn-danger"
+                                    title="حذف از سبد">
+                                <i class="bi bi-trash"></i>
+                                حذف
+                            </button>
+                        </form>
+                    </td>
+
                 </tr>
                 {% endfor %}
             </tbody>
+
         </table>
     </div>
 
+    <!-- Payment Summary -->
     <div class="row mt-4">
-        <div class="col-md-6">
-            <div class="card">
+
+        <div class="col-md-6 ms-auto">
+
+            <div class="card shadow-sm border-0">
+
                 <div class="card-body">
-                    <h5 class="card-title">جزئیات پرداخت</h5>
+
+                    <h5 class="card-title mb-3">
+                        جزئیات پرداخت
+                    </h5>
+
                     <div class="d-flex justify-content-between py-2 border-bottom">
-                        <span>جمع کل:</span>
-                        <span>{{ total_price|floatformat:"-2g" }} {{ cart_items.0.nft.currency }}</span>
+                        <span>تعداد کل NFT ها:</span>
+                        <strong>{{ item_count }}</strong>
                     </div>
-                    {% if discount %}
-                    <div class="d-flex justify-content-between py-2 border-bottom text-success">
-                        <span>تخفیف:</span>
-                        <span>-{{ discount_amount|floatformat:"-2g" }} {{ cart_items.0.nft.currency }}</span>
-                    </div>
-                    {% endif %}
-                    <div class="d-flex justify-content-between py-2 fw-bold">
+
+                    <div class="d-flex justify-content-between py-3 fw-bold">
                         <span>مبلغ قابل پرداخت:</span>
-                        <span>{{ final_price|floatformat:"-2g" }} {{ cart_items.0.nft.currency }}</span>
+                        <span class="text-primary">
+                            {{ total_price|floatformat:2 }}
+                            IRT
+                        </span>
                     </div>
-                    
-                    <form method="post" action="{% url 'apply_coupon' %}" class="mt-3">
-                        {% csrf_token %}
-                        <div class="input-group">
-                            <input type="text" name="coupon_code" class="form-control" placeholder="کد تخفیف">
-                            <button type="submit" class="btn btn-outline-primary">اعمال کد</button>
-                        </div>
-                    </form>
+
                 </div>
+
             </div>
+
         </div>
+
     </div>
 
+    <!-- Action Buttons -->
+    <div class="d-flex justify-content-between align-items-center mt-4 flex-wrap gap-2">
 
-    <div class="d-flex justify-content-between align-items-center mt-4">
-
-        <div class="payment-summary">
-        <h4 class="fw-bold">💰 مجموع پرداختی: {{ total_price }} {{ cart_items.0.nft.currency }}</h4>
-        {% if cart_items %}
-        <p class="text-muted mb-0">
-            <small>شامل {{ cart_items|length }} آیتم در سبد خرید</small>
-        </p>
-        {% endif %}
-    </div>
-    
-    <div class="action-buttons">
-        <a href="{% url 'nft_list' %}" class="btn btn-outline-primary me-2">
-            <i class="bi bi-arrow-left"></i> ادامه خرید
+        <a href="{% url 'marketplace:nft_list' %}"
+           class="btn btn-outline-primary">
+            <i class="bi bi-arrow-left"></i>
+            ادامه خرید
         </a>
-        {% if cart_items %}
-        <a href="{% url 'checkout' %}" class="btn btn-primary">
-            تسویه حساب <i class="bi bi-receipt"></i>
+
+        <form method="post"
+              action="{% url 'marketplace:clear_cart' %}"
+              onsubmit="return confirm('آیا از خالی کردن سبد خرید مطمئن هستید؟');">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline-danger">
+                خالی کردن سبد
+            </button>
+        </form>
+
+        <a href="{% url 'marketplace:checkout' %}"
+           class="btn btn-success">
+            تسویه حساب
+            <i class="bi bi-receipt"></i>
         </a>
-        {% endif %}
+
     </div>
-</div>
 
-{% else %}
+    {% else %}
 
-<div class="empty-cart">
-    <div class="alert alert-info text-center py-4">
-        <i class="bi bi-cart-x fs-1 d-block mb-2"></i>
+    <!-- Empty Cart -->
+    <div class="alert alert-info text-center py-5">
+
+        <i class="bi bi-cart-x fs-1 d-block mb-3"></i>
+
         <h5>سبد خرید شما خالی است</h5>
-        <p class="mb-0">هنوز هیچ محصولی به سبد خرید خود اضافه نکرده‌اید</p>
-    </div>
-    <div class="text-center mt-3">
-        <a href="{% url 'marketplace:nft_list' %}" class="btn btn-primary px-4">
-            <i class="bi bi-arrow-left"></i> بازگشت به فروشگاه
+
+        <p class="mb-3">
+            هنوز هیچ محصولی به سبد خرید خود اضافه نکرده‌اید.
+        </p>
+
+        <a href="{% url 'marketplace:nft_list' %}"
+           class="btn btn-primary px-4">
+            بازگشت به فروشگاه
         </a>
+
     </div>
+
+    {% endif %}
+
 </div>
-{% endif %}
-</div>
+
 {% endblock %}
