@@ -47,6 +47,10 @@ def checkout(request):
 def checkout_success(request):
     messages.success(request, "Order placed successfully!")
     return redirect('marketplace:nft_list')
+@login_required
+def checkout_success(request):
+    messages.success(request, "Your order was placed successfuly")
+    return render(request, 'marketplace/checkout_success.html')
 
 @login_required
 def checkout_cancel(request):

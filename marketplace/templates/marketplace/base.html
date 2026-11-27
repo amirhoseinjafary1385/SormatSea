@@ -40,149 +40,142 @@
     <script src="{% static 'js/Theme.js' %}"></script>
 </head>
 <body class="d-flex flex-column h-100">
+
+
     <!-- Navigation -->
-    <nav class="navbar navbar-expand-lg navbar-dark">
-        <div class="container-fluid">
-            <!-- Existing navbar brand -->
-            <a class="navbar-brand d-flex align-items-center" href="{% url 'marketplace:nft_list' %}">
-                <svg xmlns="http://www.w3.org/2000/svg"
-                     width="24"
-                     height="24"
-                     fill="none"
-                     viewBox="0 0 20 20"
-                     class="me-2">
-                    <path fill="currentColor"
-                          fill-rule="evenodd"
-                          d="M5.922 3h8.156c.533 0 .994 0 1.361.034.371.034.796.111 1.16.376.493.359.811.909.875 1.515.047.448-.097.854-.253 1.193-.154.335-.385.734-.651 1.196L10.78 17.35a.9.9 0 0 1-1.56 0L3.43 7.314c-.266-.462-.496-.861-.65-1.196-.156-.339-.301-.745-.254-1.193a2.15 2.15 0 0 1 .875-1.515c.365-.265.789-.342 1.16-.376C4.928 3 5.39 3 5.921 3zM4.449 4.874a.35.35 0 0 0-.131.228c.003.017.018.092.096.263.116.25.303.577.596 1.085l4.09 7.089V4.8H5.963c-.586 0-.963 0-1.237.026-.188.017-.26.042-.277.048M10.9 4.8v8.739l4.09-7.09c.293-.507.48-.834.596-1.084.079-.17.094-.246.096-.263a.35.35 0 0 0-.131-.228 1.1 1.1 0 0 0-.276-.048C15 4.801 14.623 4.8 14.037 4.8z"
-                          clip-rule="evenodd">
-                    </path>
-                </svg>
-                <span>SormatSea</span>
-            </a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav ms-auto">
-                    <li class="nav-item">
-                        <a class="nav-link" href="{% url 'marketplace:nfts' %}">NFTs</a>
+    <nav class="navbar navbar-expand-lg navbar-dark" style="background-color: #5c6bc0;"> <!-- Adjust color to match your theme -->
+    <div class="container">
+        <!-- Logo -->
+        <a class="navbar-brand d-flex align-items-center" href="{% url 'marketplace:nft_list' %}">
+            <img src="{% static 'images/Sormat-logo.png' %}" alt="SormatSea" width="30" height="30" class="me-2">
+            <strong>SormatSea</strong>
+        </a>
+
+        <!-- Mobile Toggle Button -->
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <!-- Navbar Links -->
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'marketplace:nft_list' %}">NFTs</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'marketplace:category_list' %}">Category</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'marketplace:cart_detail' %}">Cart</a>
+                </li>
+            </ul>
+
+            <!-- Search Bar -->
+            <form class="d-flex me-3" action="{% url 'marketplace:search' %}" method="GET">
+                <input class="form-control me-2" type="search" name="q" placeholder="Search NFTs..." aria-label="Search">
+                <button class="btn btn-outline-light" type="submit">Search</button>
+            </form>
+
+            <!-- Right Side Menu -->
+            <ul class="navbar-nav align-items-center">
+                <!-- Theme Toggle (Moon icon) -->
+                <li class="nav-item me-3">
+                    <button class="btn btn-link text-white p-0" id="theme-toggle" style="text-decoration: none; font-size: 1.2rem;">
+                        <i class="fas fa-moon"></i>
+                    </button>
+                </li>
+
+                <li class="nav-item me-3">
+                    <a class="btn btn-outline-light rounded-pill px-4" href="{% url 'marketplace:wallet_connect' %}">Connect Wallet</a>
+                </li>
+                
+                <li class="nav-item me-3">
+                    <a class="nav-link" href="{% url 'marketplace:ton_nft_collection' %}">TON NFTs</a>
+                </li>
+
+                {% if user.is_staff %}
+                <li class="nav-item me-3">
+                    <a class="nav-link text-warning" href="/admin/">Admin</a>
+                </li>
+                {% endif %}
+
+                {% if user.is_authenticated %}
+                    <li class="nav-item me-3">
+                        <span class="nav-link text-white">Welcome, {{ user.username }}</span>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="{% url 'marketplace:category_list' %}">Category</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="{% url 'marketplace:cart_detail' %}">Cart</a>
-                    </li>
-                    <li class="nav-item d-flex align-items-center ms-3">
-                        <form id="navbar-search-form" class="d-flex" onsubmit="return handleSearchSubmit(event);">
-                            <input id="navbar-search-input" name="q" type="search" class="form-control search-bar" placeholder="Search NFTs..." aria-label="Search">
-                            <button type="submit" class="btn btn-outline-light ms-2">Search</button>
+                        <form action="{% url 'marketplace:logout' %}" method="POST" class="m-0">
+                            {% csrf_token %}
+                            <button type="submit" class="nav-link text-white" style="background:none; border:none;">Logout</button>
                         </form>
                     </li>
-
-                    <!-- Theme Toggle -->
-                    <li class="nav-item me-2">
-                        <button class="btn theme-toggle" aria-label="Toggle theme" onclick="toggleTheme(event)">
-                            <i class="bi bi-moon-fill" id="theme-icon"></i>
-                        </button>
+                {% else %}
+                    <li class="nav-item me-3">
+                        <a class="nav-link" href="{% url 'marketplace:register' %}">Registration</a>
                     </li>
-
-                    <!-- Wallet Section -->
                     <li class="nav-item">
-                        <button class="btn wallet-btn" id="walletButton">
-                            <span id="walletText">Connect Wallet</span>
-                        </button>
+                        <a class="nav-link" href="{% url 'marketplace:login' %}">Login</a>
                     </li>
-
-                    {% if user.is_authenticated %}
-                        {% if user.is_superuser %}
-                            <li class="nav-item">
-                                <a class="nav-link" href="{% url 'marketplace:ton_nft_collection' %}">TON NFTs</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link" href="/admin">Admin</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-warning" href="{% url 'marketplace:register' %}">Registration Forms</a>
-                            </li>
-                        {% endif %}
-                        <li class="nav-item">
-                            <span class="navbar-text me-2">Welcome, {{ user.username }}</span>
-                        </li>
-                        <li class="nav-item">
-                            <form id="logout-form" method="post" action="{% url 'marketplace:logout' %}" style="display:none;">
-                                {% csrf_token %}
-                            </form>
-                            <a class="nav-link" href="#" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">Logout</a>
-                        </li>
-                    {% else %}
-                        <li class="nav-item">
-                            <a class="nav-link" href="{% url 'marketplace:login' %}">Login</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="{% url 'marketplace:register' %}">Register</a>
-                        </li>
-                    {% endif %}
-                </ul>
-            </div>
+                {% endif %}
+            </ul>
         </div>
-    </nav>
+    </div>
+</nav>
 
     <!-- Subheader -->
     <div class="Subheader__list">
-        <a class="AppLink" href="{% url 'marketplace:nft_list' %}">
-            <button class="LibraryButton LibraryButton--active">
-                <div class="LibraryButton__inner">
-                    <div class="LibraryButton__before">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 20 20">
-                            <path fill="currentColor" fill-rule="evenodd" d="M10 1.6c1.15 0 2.267.391 3.165 1.11l3.49 2.792.2.169A4.65 4.65 0 0 1 18.4 9.133V15l-.005.169a3.4 3.4 0 0 1-3.226 3.226L15 18.4H5a3.4 3.4 0 0 1-3.396-3.231L1.6 15V9.133a4.65 4.65 0 0 1 1.745-3.631l3.49-2.792.17-.13A5.07 5.07 0 0 1 10 1.6zm0 1.6a3.47 3.47 0 0 0-2.165.759L4.345 6.751a3.05 3.05 0 0 0-1.145 2.382V15c0 1.006.817 1.823 1.823 1.823h9.954c1.006 0 1.823-.817 1.823-1.823V9.133a3.05 3.05 0 0 0-1.145-2.382L12.165 3.96A3.47 3.47 0 0 0 10 3.2z" clip-rule="evenodd"/>
-                        </svg>
-                    </div>
-                    <div class="LibraryButton__text">Explore</div>
+    <a class="AppLink" href="{% url 'marketplace:nft_list' %}">
+        <button class="LibraryButton {% if request.resolver_match.url_name == 'nft_list' %}LibraryButton--active{% endif %}">
+            <div class="LibraryButton__inner">
+                <div class="LibraryButton__before">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 20 20">
+                        <path fill="currentColor" fill-rule="evenodd" d="M10 1.6c1.15 0 2.267.391 3.165 1.11l3.49 2.792.2.169A4.65 4.65 0 0 1 18.4 9.133V15l-.005.169a3.4 3.4 0 0 1-3.226 3.226L15 18.4H5a3.4 3.4 0 0 1-3.396-3.231L1.6 15V9.133a4.65 4.65 0 0 1 1.745-3.631l3.49-2.792.17-.13A5.07 5.07 0 0 1 10 1.6zm0 1.6a3.47 3.47 0 0 0-2.165.759L4.345 6.751a3.05 3.05 0 0 0-1.145 2.382V15c0 1.006.817 1.823 1.823 1.823h9.954c1.006 0 1.823-.817 1.823-1.823V9.133a3.05 3.05 0 0 0-1.145-2.382L12.165 3.96A3.47 3.47 0 0 0 10 3.2z" clip-rule="evenodd"></path>
+                    </svg>
                 </div>
-            </button>
-        </a>
+                <div class="LibraryButton__text">Explore</div>
+            </div>
+        </button>
+    </a>
 
-        <a class="AppLink" href="{% url 'marketplace:nfts' %}">
-            <button class="LibraryButton">
-                <div class="LibraryButton__inner">
-                    <div class="LibraryButton__before">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 20 20">
-                            <path fill="currentColor" fill-rule="evenodd" d="M6.38 2.497a2.565 2.565 0 0 0-.103 3.42h-2.11a2.417 2.417 0 0 0-.75 4.714v2.411c0 .902 0 1.639.064 2.23.066.615.21 1.16.556 1.638.2.276.443.519.72.72.478.346 1.023.49 1.638.556.591.064 1.328.064 2.23.064h3.75c.902 0 1.639 0 2.23-.064.615-.066 1.16-.21 1.638-.556.276-.2.519-.443.72-.72.346-.478.49-1.023.556-1.638.064-.591.064-1.328.064-2.23V7.63a2.417 2.417 0 0 0-.75-4.714h-2.11a2.565 2.565 0 0 0-.103-3.42 2.565 2.565 0 0 0-3.62 0l-.224.224-.224-.224a2.565 2.565 0 0 0-3.62 0z" clip-rule="evenodd"/>
-                        </svg>
-                    </div>
-                    <div class="LibraryButton__text">NFTs</div>
+    <a class="AppLink" href="{% url 'marketplace:nfts' %}">
+        <button class="LibraryButton {% if request.resolver_match.url_name == 'nfts' %}LibraryButton--active{% endif %}">
+            <div class="LibraryButton__inner">
+                <div class="LibraryButton__before">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 20 20">
+                        <path fill="currentColor" fill-rule="evenodd" d="M6.38 2.497a2.565 2.565 0 0 0-.103 3.42h-2.11a2.417 2.417 0 0 0-.75 4.714v2.411c0 .902 0 1.639.064 2.23.066.615.21 1.16.556 1.638.2.276.443.519.72.72.478.346 1.023.49 1.638.556.591.064 1.328.064 2.23.064h3.75c.902 0 1.639 0 2.23-.064.615-.066 1.16-.21 1.638-.556.276-.2.519-.443.72-.72.346-.478.49-1.023.556-1.638.064-.591.064-1.328.064-2.23V7.63a2.417 2.417 0 0 0-.75-4.714h-2.11a2.565 2.565 0 0 0-.103-3.42 2.565 2.565 0 0 0-3.62 0l-.224.224-.224-.224a2.565 2.565 0 0 0-3.62 0z" clip-rule="evenodd"></path>
+                    </svg>
                 </div>
-            </button>
-        </a>
+                <div class="LibraryButton__text">NFTs</div>
+            </div>
+        </button>
+    </a>
 
-        <a class="AppLink" href="{% url 'marketplace:category_list' %}">
-            <button class="LibraryButton">
-                <div class="LibraryButton__inner">
-                    <div class="LibraryButton__before">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 20 20">
-                            <path fill="currentColor" fill-rule="evenodd" d="M9.606 1.6c.483-.016.951.171 1.292.514l6.982 6.982.122.132c.268.325.41.74.396 1.165l-.002 7.51c0 .38-.151.745-.42 1.014a1.433 1.433 0 0 1-1.014.42l-7.51.002a1.645 1.645 0 0 1-1.165-.396l-.132-.122-6.982-6.982a1.825 1.825 0 0 1-.514-1.292c.016-.483.237-.927.602-1.214l7.51-5.92c.287-.365.731-.586 1.214-.602zM11.2 7.2a1.6 1.6 0 1 1-3.2 0 1.6 1.6 0 0 1 3.2 0z" clip-rule="evenodd"/>
-                        </svg>
-                    </div>
-                    <div class="LibraryButton__text">Categories</div>
+    <a class="AppLink" href="{% url 'marketplace:category_list' %}">
+        <button class="LibraryButton {% if request.resolver_match.url_name == 'category_list' %}LibraryButton--active{% endif %}">
+            <div class="LibraryButton__inner">
+                <div class="LibraryButton__before">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 20 20">
+                        <path fill="currentColor" fill-rule="evenodd" d="M9.606 1.6c.483-.016.951.171 1.292.514l6.982 6.982.122.132c.268.325.41.74.396 1.165l-.002 7.51c0 .38-.151.745-.42 1.014a1.433 1.433 0 0 1-1.014.42l-7.51.002a1.645 1.645 0 0 1-1.165-.396l-.132-.122-6.982-6.982a1.825 1.825 0 0 1-.514-1.292c.016-.483.237-.927.602-1.214l7.51-5.92c.287-.365.731-.586 1.214-.602zM11.2 7.2a1.6 1.6 0 1 1-3.2 0 1.6 1.6 0 0 1 3.2 0z" clip-rule="evenodd"></path>
+                    </svg>
                 </div>
-            </button>
-        </a>
+                <div class="LibraryButton__text">Categories</div>
+            </div>
+        </button>
+    </a>
 
-        <a class="AppLink" href="{% url 'marketplace:wallet_connect' %}">
-            <button class="LibraryButton">
-                <div class="LibraryButton__inner">
-                    <div class="LibraryButton__before">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-2m0-4h4m-4 4h4m-4-8h4" />
-                        </svg>
-                    </div>
-                    <div class="LibraryButton__text">Wallet</div>
+    <a class="AppLink" href="{% url 'marketplace:wallet_connect' %}">
+        <button class="LibraryButton {% if request.resolver_match.url_name == 'wallet_connect' %}LibraryButton--active{% endif %}">
+            <div class="LibraryButton__inner">
+                <div class="LibraryButton__before">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-2m0-4h4m-4 4h4m-4-8h4"></path>
+                    </svg>
                 </div>
-            </button>
-        </a>
-    </div>
+                <div class="LibraryButton__text">Wallet</div>
+            </div>
+        </button>
+    </a>
+</div>
 
     <!-- Main Content Wrapper -->
     <div class="main-content">

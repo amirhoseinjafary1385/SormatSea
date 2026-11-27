@@ -66,6 +66,8 @@ urlpatterns = [
     # NFT MANAGEMENT
     # ============================================
     # NFT List & Detail
+
+    path("nft/create/", views.nft_create, name="nft_create"),
     path("nft/<slug:slug>/", views.nft_detail, name="nft_detail"),
     path("nft/create/", views.nft_create, name="nft_create"),
     path("nft/<slug:slug>/edit/", views.nft_list, name="nft_list"),
