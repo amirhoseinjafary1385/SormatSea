@@ -1,12 +1,15 @@
 #Activate Iranian National Bank
 
 import requests
-from django.contrib import settings
+import json
+
+from datetime import datetime
+from django.conf import settings
 from django.urls import reverse
 from django.shortcuts import get_object_or_404
+from django.contrib.auth import get_user_model
 from .models import NFT, Transaction
-import json
-from datetime import datetime
+
 
 
 
@@ -44,7 +47,7 @@ class BankMeliPaymentGateway:
 
             "MerchantID": self.merchant_id,
             "TerminalID": self.terminal_id,
-            "Amount": int(amount * 10) # Convert to IRR
+            "Amount": int(amount * 10), # Convert to IRR
             "Amount": int(amount * 10000),  # Convert to IRT
             "OrderID": transaction.id,
             "LocalDateTime": datetime.now().strftime("%Y%m%d%H%M%S"),
@@ -62,12 +65,61 @@ class BankMeliPaymentGateway:
         try:
             response = requests.post(f"{self.api_url}request",
             json = payload,
-            headers = {'Content-Type': 'application/json'}
+            headers = {'Content-Type': 'application/json'},
+            timeout=30
             )
+
+
+
             response.raise_for_status()
 
             data = response.json()
-            if data.get('Status')
+            if data.get('Status'):
+                authority =  data.get("Authority")
+
+                if authority:
+                    payment_url = f"https://www.zarinpal.com/pg/StartPay/{authority}"
+
+                    return {
+                        "success": True,
+                        "authority": authority,
+                        "payment_url": payment_url,
+                        "message": "Payment request created successfully.",
+                    }
+
+                return {
+                    "success": False,
+                    "message": "Payment authority was not found returned."
+                }
+            else:
+                return {
+                    "success": False,
+                    "error_code": data.get("errors"), 
+                    "message": "Payment Request Failed.",
+                }
+        except requests.exceptions.HTTPError as e:
+            return {
+                "success": False,
+                "message": "Could not connect to the payment gateway.",
+            }
+
+        except requests.exceptions.Timeout:
+            return {
+                "success0": False,
+                "message": "Payment gateway request timed out."
+            }
+        except (ValueError, requests.exceptions.JSONDecodeError):
+            return {
+                "success": False,
+                "message": "Invalid JSON response from payment gateway "
+            }
+
+        except requests.exceptions.RequestException as e:
+            return {
+                "success": False,
+                "message": f"Payment error: {e}"
+            }
+
  
 
                 
@@ -76,54 +128,77 @@ class BankMeliPaymentGateway:
 
 
 def verify_payment(self, authority, amount):
+    """
+    Verify payment with Bank Melli after user returns from gateway.
+    """
 
-    """
-    Verify payment with Bank Melli after user returns from gateway
-    """
+    transaction = None
 
     try:
-        transaction = Transaction.objects.get(bank_reference=authority)
+        # Find transaction
+        transaction = Transaction.objects.get(
+            bank_reference=authority
+        )
 
-    payload= {
-        "MerchantID": self.merchant_id,
-        "TerminalID": self.terminal_id,
-        "Authority": authority,
-        "Amount": int(amount * 10)
-    }
-
-    response = requests.post(
-        f"{self.api_url}verify",
-        json = payload,
-        headers = {'Content-Type': 'application/json'}
-    )
-
-    response.raise_for_status()
-
-    data = response.json()
-    if data.get('Status') == 1:
-        #Success 
-        transaction.status = 'completed'
-        transaction.bank_trace_number = data.get('TraceNumber')
-        transaction.save()
-
-        nft = transaction.nft
-        nft.owner = transaction.user
-        nft.save()
-
-        return{
-            'success': True,
-            'transaction': transaction,
-            'nft': nft,
-
+        # Prepare verification payload
+        payload = {
+            "MerchantID": self.merchant_id,
+            "TerminalID": self.terminal_id,
+            "Authority": authority,
+            "Amount": int(amount * 10)
         }
-    raise Exception(data.get('Message', 'Payment verification failed'))
 
-except Exception as e:
-    if 'transaction' in locals():
-        transaction.status = 'failed'
-        transaction.error_message = str(e)
-        transaction.save()
-    return {'success': False, 'message': str(e)}
+        # Send verification request
+        response = requests.post(
+            f"{self.api_url}verify",
+            json=payload,
+            headers={"Content-Type": "application/json"},
+            timeout=30
+        )
+
+        response.raise_for_status()
+
+        data = response.json()
+
+        if data.get("Status") == 1:
+            # Payment successful
+            transaction.status = "completed"
+            transaction.bank_trace_number = data.get("TraceNumber")
+            transaction.save()
+
+            # Transfer NFT ownership
+            nft = transaction.nft
+            nft.owner = transaction.user
+            nft.save()
+
+            return {
+                "success": True,
+                "transaction": transaction,
+                "nft": nft,
+                "message": "Payment verified successfully."
+            }
+
+        # Payment verification failed
+        raise Exception(
+            data.get("Message", "Payment verification failed.")
+        )
+
+    except Transaction.DoesNotExist:
+        return {
+            "success": False,
+            "message": "Transaction not found."
+        }
+
+    except Exception as e:
+        if transaction is not None:
+            transaction.status = "failed"
+            transaction.error_message = str(e)
+            transaction.save()
+
+        return {
+            "success": False,
+            "message": str(e)
+        }
 
 
 class ZarinpalPaymentGateway:
@@ -230,33 +305,50 @@ class NFTPaymentManager:
     def __init__(self):
         self.zarinpal = ZarinpalPaymentGateway()
     
+    
+
+
     def _get_amount_for_nft(self, nft):
+        """
+        Get NFT payment amount.
+        Prioritize IRT price, otherwise use Polygon price.
+        """
 
         try:
             if getattr(nft, "price_irt", None):
                 return float(nft.price_irt)
-            except Exception:
-                pass
-            try:
-                return float(nft.price_polygon or 0)
-            except Exception:
-                return 0.0
+
+        except (ValueError, TypeError):
+            pass
+
+        try:
+            return float(nft.price_polygon or 0)
+
+        except (ValueError, TypeError):
+            return 0.0
+
     def process_payment(self, nft_id, user_or_userid):
         nft = get_object_or_404(NFT, pk=nft_id)
+
         User = get_user_model()
+
         user = user_or_userid
+
         if not hasattr(user, "pk"):
             user = get_object_or_404(User, pk=user_or_userid)
 
         amount = self._get_amount_for_nft(nft)
+
         transaction = Transaction.objects.create(
             nft=nft,
             user=user,
             amount=amount,
-            currency='IRT',
-            payment_gateway='zarinpal',
-            status='pending'
+            currency="IRT",
+            payment_gateway="zarinpal",
+            status="pending"
         )
+
+    # Continue with payment gateway request here
 
         return self.zarinpal.create_payment(nft, transaction, amount , description=f'Buy NFT {nft.pk}')
     def verify_payment(self, authority, amount=None):

@@ -10,12 +10,78 @@ from django.views.decorators.http import require_GET
 from django.utils import timezone
 from django.db.models import F, Count, ExpressionWrapper, DurationField
 from django.views import View
-
 from .models import NFT, Category, Subcategory, Transaction
 from .forms import RegisterForm, NFTForm
 from .cart import cart_detail, add_to_cart, remove_from_cart
+from django.shortcuts import render
+from django.db.models import Q
 
 
+@login_required
+def nft_new(request):
+
+    if request.method == "POST":
+        form  = NFTForm(request.POST, request.FILES)
+
+        if form.is_valid():
+            
+
+
+def nft_featured(request):
+    """
+    Display featured NFTs
+    """
+
+    featured_nfts = NFT.objects.filter(
+        is_featured = True
+    ).order_by("-id")
+
+    context = {
+        "featured_nfts": featured_nfts,
+    }
+
+    return render(
+        request,
+        "marketplace/nft_featured.html",
+        context
+    )
+
+@login_required
+
+def nft_purchase(request, slug):
+    nft = get_object_or_404(NFT, slug=slug)
+
+    if nft.owner == request.user:
+        messages.warning(
+            request,
+            "You cannot purchase your own NFT"
+        )
+        return redirect("marketplace:nft_detail", slug=slug)
+
+    if request.method == "POST":
+        messages.info(
+            request,
+            "Payment processing is not configured yet."
+        )
+
+    return redirect("marketplace:nft_detail", slug=slug)
+
+
+
+@login_required
+
+def nft_delete(request, slug):
+    nft = get_object_or_404(NFT, slug= slug)
+
+    if nft.owner != request.user:
+        messages.error(request, "You are not allowed to delete this NFT.")
+        return redirect("marketplace:nft_detail", slug=slug)
+
+    if request.method == "POST":
+        nft.delete()
+        messages.success(request, "NFT deleted successfully.")
+        return redirect("matketplace:nft_list")
+    return redirect("marketplace:nft_detail", slug=slug)
 
 def ton_nft_collection(request):
     # Get some NFTs for demonstration
@@ -119,6 +185,11 @@ def home(request):
 def nft_list(request):
     nfts = NFT.objects.all()
     return render(request, 'marketplace/nft_list.html', {'nfts': nfts})
+
+
+
+
+
 
 def nft_detail(request, slug):
     nft = get_object_or_404(NFT, slug=slug)

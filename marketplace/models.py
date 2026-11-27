@@ -8,6 +8,8 @@ from django.core.exceptions import ValidationError
 import uuid
 from decimal import Decimal
 
+is_featured = models.BooleanField(default=False)
+
 
 class Category(models.Model):
     name = models.CharField(max_length=255, unique=True)
