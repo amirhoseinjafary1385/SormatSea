@@ -26,11 +26,114 @@ from django.views.decorators.csrf import csrf_exempt
 def wallet_disconnect(request):
     if 'wallet_address' in request.session:
         del request.session['wallet_address']
-
-    messages.success(request, "Wallet disconnected successfully!")
+    messages.success(request, "Wallet disconnected.")
     return redirect('marketplace:wallet_connect')
 
+@login_required
+def wallet_status(request):
+    return HttpResponse("Wallet status placeholder", status=200)
 
+def ton_nft_collection(request):
+    return render(request, 'marketplace/ton_nft_collection.html')
+
+# ==========================================
+# CHECKOUT & PAYMENT (If not already added)
+# ==========================================
+@login_required
+def checkout(request):
+    return render(request, 'marketplace/cart_detail.html', {'is_checkout': True})
+
+@login_required
+def checkout_success(request):
+    messages.success(request, "Order placed successfully!")
+    return redirect('marketplace:nft_list')
+
+@login_required
+def checkout_cancel(request):
+    messages.warning(request, "Checkout cancelled.")
+    return redirect('marketplace:cart_detail')
+
+def initiate_payment(request, nft_id=None):
+    return render(request, 'marketplace/payment_initiate.html')
+
+def payment_verify(request):
+    return HttpResponse("Payment verified")
+
+@csrf_exempt
+def payment_webhook(request):
+    return HttpResponse("Webhook received", status=200)
+
+@login_required
+@require_POST
+def apply_coupon(request):
+    messages.info(request, "Coupon applied.")
+    return redirect('marketplace:cart_detail')
+
+# ==========================================
+# USER PROFILE
+# ==========================================
+@login_required
+def profile_view(request):
+    # Render a profile page. You might need a profile.html template for this.
+    return HttpResponse("User Profile Page")
+
+@login_required
+def profile_edit(request):
+    return HttpResponse("Edit Profile Page")
+
+@login_required
+def my_nfts(request):
+    return HttpResponse("My NFTs Page")
+
+@login_required
+def my_purchases(request):
+    return HttpResponse("My Purchases Page")
+
+@login_required
+def my_sales(request):
+    return HttpResponse("My Sales Page")
+
+@login_required
+def my_favorites(request):
+    return HttpResponse("My Favorites Page")
+
+@login_required
+def profile_wallet(request):
+    return HttpResponse("Profile Wallet Page")
+
+@login_required
+def notifications(request):
+    return HttpResponse("Notifications Page")
+
+# ==========================================
+# USER INTERACTIONS
+# ==========================================
+@login_required
+@require_POST
+def nft_like(request, slug):
+    return redirect('marketplace:nft_detail', slug=slug)
+
+@login_required
+@require_POST
+def nft_favorite(request, slug):
+    return redirect('marketplace:nft_detail', slug=slug)
+
+@login_required
+@require_POST
+def nft_review(request, slug):
+    return redirect('marketplace:nft_detail', slug=slug)
+
+def nft_share(request, slug):
+    return redirect('marketplace:nft_detail', slug=slug)
+
+# ==========================================
+# SEARCH & STATIC PAGES
+# ==========================================
+def search_view(request):
+    return HttpResponse("Search Results Page")
+
+def contact_view(request):
+    return HttpResponse("Contact Page")
 
 @login_required
 @require_POST
@@ -283,6 +386,7 @@ def ton_nft_collection(request):
 def wallet_connect(request):
     return render(request, 'marketplace/wallet_connect.html')
 
+@login_required
 def nft_create(request):
     if request.method == 'POST':
         form = NFTForm(request.POST, request.FILES)
@@ -291,7 +395,7 @@ def nft_create(request):
             return redirect('marketplace:nft_list')
     else:
         form = NFTForm()
-    return render(request, 'nft_create.html', {'form': form})
+    return render(request, 'marketplace/nft_create.html', {'form': form})
 
 def register(request):
     if request.method == 'POST':

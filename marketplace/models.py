@@ -3,11 +3,10 @@ from django.utils.text import slugify
 from django.contrib.auth.models import User
 from django.conf import settings
 from django.utils import timezone
-from django.core.validators import MinValueValidator , MaxValueValidator
+from django.core.validators import MinValueValidator, MaxValueValidator
 from django.core.exceptions import ValidationError
 import uuid
 from decimal import Decimal
-
 
 
 class Category(models.Model):
@@ -29,12 +28,14 @@ class Category(models.Model):
     def __str__(self):
         return self.name
 
+
 class Subcategory(models.Model):
     category = models.ForeignKey(Category, on_delete=models.CASCADE, related_name='subcategories')
     name = models.CharField(max_length=100)
 
     def __str__(self):
         return self.name
+
 
 class NFT(models.Model):
     BLOCKCHAIN_CHOICES = [
@@ -45,17 +46,17 @@ class NFT(models.Model):
     ]
 
     name = models.CharField(max_length=200)
-    slug = models.SlugField(unique=True)
+    slug = models.SlugField(unique=True, blank=True) # FIX: Added blank=True so Django Admin/Forms don't force it
     description = models.TextField()
     image = models.ImageField(upload_to='nfts/')
     price_irt = models.DecimalField(max_digits=12, decimal_places=2)
     price_polygon = models.DecimalField(max_digits=12, decimal_places=2)
-    # New optional fields for ownership and creator metadata
+    
     is_featured = models.BooleanField(default=False)
     owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name='owned_nfts')
     creator = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name='created_nfts')
     category = models.ForeignKey(Category, on_delete=models.CASCADE, null=True, blank=True)
-    blockchain = models.CharField(max_length=20, choices=BLOCKCHAIN_CHOICES, default="TON")  # ✅ Default TON
+    blockchain = models.CharField(max_length=20, choices=BLOCKCHAIN_CHOICES, default="TON")
 
     def save(self, *args, **kwargs):
         if not self.slug:
@@ -71,7 +72,6 @@ class NFT(models.Model):
 
     @property
     def price(self):
-        # default price property used by templates and cart code
         try:
             return self.price_irt
         except Exception:
@@ -80,6 +80,7 @@ class NFT(models.Model):
     @property
     def currency(self):
         return 'IRT'
+
 
 class Cart(models.Model):
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
@@ -90,6 +91,7 @@ class Cart(models.Model):
     def __str__(self):
         return f"Cart for {self.user.username}"
 
+
 class CartItem(models.Model):
     cart = models.ForeignKey(Cart, on_delete=models.CASCADE)
     nft = models.ForeignKey(NFT, on_delete=models.CASCADE)
@@ -97,7 +99,7 @@ class CartItem(models.Model):
     added_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     is_active = models.BooleanField(default=True)
-    unit_price = models.DecimalField(max_digits=10, decimal_places=2, null=True)
+    unit_price = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True) # FIX: Added blank=True
 
     class Meta:
         unique_together = ("cart", "nft")
@@ -114,9 +116,9 @@ class CartItem(models.Model):
 
     def save(self, *args, **kwargs):
         if not self.unit_price:
-            # ensure unit_price uses the compatible price property
             self.unit_price = self.nft.price
         super().save(*args, **kwargs)
+
 
 class Transaction(models.Model):
     TRANSACTION_TYPES = [
@@ -205,21 +207,10 @@ class Transaction(models.Model):
             return self.completed_at - self.created_at
         return None
 
-    @property
-
-    def is_on_sale(self):
-        return self.discount_percentage > 0 and self.is_discount_active
-
-    def is_discount_active(self):
-        if self.discount_start and self.discount_end:
-
-            now =  timezone.now()
-            return self.discount_start <= now <= self.discount_end
-        elif self.discount_start:
-            return timezone.now() >= self.discount_start
-        elif self.dicount_end:
-            return timezone.now() <= self.discount_end
-        return False
+    # FIX: Removed the broken empty @property decorator here!
+    # FIX: Removed the is_on_sale and is_discount_active methods because
+    # the fields they rely on (discount_percentage, discount_start, etc.) 
+    # do not exist in this Transaction model.
 
     def __str__(self):
         if self.nft:

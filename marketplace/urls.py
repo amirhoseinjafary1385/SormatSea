@@ -4,6 +4,7 @@ from django.views.generic import TemplateView
 from . import views
 from . import cart
 from .views import ProductView
+#from django.views.generic import TemplateView
 
 app_name = 'marketplace'
 
