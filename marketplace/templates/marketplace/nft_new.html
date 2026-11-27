@@ -1,0 +1,17 @@
+{% block content %}
+
+<div class="conteiner mt-5">
+    <h2>Create NEw Nft</h2>
+
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <button type="submit" class="btn btn-primary">
+            Create NFT
+        </button>
+    </form>
+</div>
+
+{% endblock %}

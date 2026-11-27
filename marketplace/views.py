@@ -17,6 +17,33 @@ from django.shortcuts import render
 from django.db.models import Q
 
 
+def nft_trending(request):
+    #    Display trending NFTs based on completed purchases.
+
+    trending_nfts = (
+        NFT.objects.annotate(
+            purchase_count = Count(
+                "transactions",
+                filter=Q(
+                    transactions__status="completed",
+                    transactions_transaction_type="purchase"
+                )
+            )
+        )
+        .order_by("-purchase_count", "-id")[:12]
+    )
+
+    context = {
+        "trending_nfts": trending_nfts,
+    }
+    return render(
+        request,
+        "marketplace/nft_trending.html",
+        context
+    )
+
+
+
 @login_required
 def nft_new(request):
 
@@ -24,8 +51,24 @@ def nft_new(request):
         form  = NFTForm(request.POST, request.FILES)
 
         if form.is_valid():
-            
+            nft = form.save(commit=False)
+            nft.owner = request.user
+            nft.save()
 
+            messages.success(
+                request,
+                "Your NFT was Created Successfully!"
+            )
+
+            return redirect("marketplace:nft_detail", slug=nft.slug)
+
+        else:
+            form = NFTForm()
+        return render(
+            request,
+            "marketplace/nft_new.html",
+            {"form": form}
+        )
 
 def nft_featured(request):
     """

@@ -8,7 +8,6 @@ from django.core.exceptions import ValidationError
 import uuid
 from decimal import Decimal
 
-is_featured = models.BooleanField(default=False)
 
 
 class Category(models.Model):
@@ -52,6 +51,7 @@ class NFT(models.Model):
     price_irt = models.DecimalField(max_digits=12, decimal_places=2)
     price_polygon = models.DecimalField(max_digits=12, decimal_places=2)
     # New optional fields for ownership and creator metadata
+    is_featured = models.BooleanField(default=False)
     owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name='owned_nfts')
     creator = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name='created_nfts')
     category = models.ForeignKey(Category, on_delete=models.CASCADE, null=True, blank=True)
@@ -220,14 +220,6 @@ class Transaction(models.Model):
         elif self.dicount_end:
             return timezone.now() <= self.discount_end
         return False
-
-    
-    
-
-
-
-
-    
 
     def __str__(self):
         if self.nft:

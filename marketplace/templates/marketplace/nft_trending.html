@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content  %}
+
+<div class="container mt-5"></div>
+    <h2 class="mb-4">Trending NFTs 🔥</h2>
+    <div class="row">
+
+        {% for nft in trending_nfts %}
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 shadow">
+
+                {% if nft.image %}
+
+                <img src="{{nft.image.url}}" class="card-img-top" style="height: 250px; object-fit: cover; " alt="{{nft.name}}">
+                {% endif %}
+                <div class="card-body">
+                    <h5>{{nft.name}}</h5>
+                    <p>{{ nft.description|truncatewords:15 }}</p>
+                    
+                    <p>
+                        Price: {{ nft.price_irt }} IRT
+                    </p>
+
+                    <p>
+                        Purchases: {{ nft.purchase_count }}
+                    </p>
+
+                    <a href="{% url 'marketplace:nft_detail' nft.slug %}" class="btn btn-primary">View NFT</a>
+                </div>
+            </div>
+        </div>
+    </div>
