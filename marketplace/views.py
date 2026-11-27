@@ -16,6 +16,150 @@ from .cart import cart_detail, add_to_cart, remove_from_cart
 from django.shortcuts import render
 from django.db.models import Q
 
+from django.views.decorators.http import require_POST
+from .models import NFT, CartItem
+
+from django.http import HttpResponse
+from django.views.decorators.csrf import csrf_exempt
+
+@login_required
+def wallet_disconnect(request):
+    if 'wallet_address' in request.session:
+        del request.session['wallet_address']
+
+    messages.success(request, "Wallet disconnected successfully!")
+    return redirect('marketplace:wallet_connect')
+
+
+
+@login_required
+@require_POST
+def apply_coupon(request):
+
+
+
+    messages.info(request, "Coupon functionality is not fully implemented yet.")
+    return redirect('marketplace:cart_detail')
+
+
+
+
+@csrf_exempt
+
+def payment_webhook(request):
+
+    return HttpResponse("Webhook recieved", status=200)
+
+
+@login_required
+def checkout_cancel(request):
+    messages.warning(request, "Checkout was cancelled.")
+    return redirect('marketplace:cart_detail')
+
+@login_required
+
+def checkout_success(request):
+
+
+    messages.success(request, "Your order was placed successfully")
+    return redirect('marketplace:home')
+
+
+
+@login_required
+
+def checkout(request):
+
+    cart_checkout = checkout
+    cart_items = CartItem.objects.filter(user=request.user)
+
+    if not cart_items.exists():
+        messages.warning(request, "Your Cart is empty.")
+        return redirect('marketplace:cart_detail')
+    total = sum(item.nft.price * item.quantity for item in cart_items)
+
+    if request.method == 'POST':
+
+        return redirect('marketplace:payment_intitate')
+
+    return render(request, 'marketplace/cart_detail.html', {
+        'cart_items': cart_items,
+        'total': total,
+        'is_checkout': True,
+        #'':,
+    })
+
+
+
+
+
+@login_required
+@require_POST
+
+def clear_cart(request):
+    CartItem.objects.filter(user = request.user).delete()
+    return redirect("marketplace:cart_detail")
+
+
+
+
+@login_required
+@require_POST
+
+def update_cart_item(request, nft_id):
+    nft = get_object_or_404(NFT, id=nft_id)
+    cart_item, created = CartItem.objects.get_or_create(
+        user = request.user, nft=nft,
+    )
+
+    action = request.POST.get("action")
+
+    if action == "Increament":
+        cart_item.quantity += 1
+        cart_item.save()
+    elif action == "decrement":
+        if cart_item.quantity  > 1:
+            cart_item.quantity -= 1
+            cart_item.save()
+        else:
+            cart_item.delete()
+    elif action == "remove":
+        cart_item.delete()
+
+    return redirect("marketplace:cart_detail")
+
+
+def category_detail_by_slug(request, slug):
+
+    category = get_object_or_404(
+        Category,
+        slug=slug
+    )
+
+    nfts = NFT.objects.filter(
+        category = category
+    ).select_related(
+        "owner",
+        "creator",
+        "category",
+
+    ).order_by("-id")
+
+    context = {
+        "category": category,
+        "nfts": nfts,
+        "subcategories": category.subcategories.all(),
+    }
+
+    return render(
+        request,
+        "marketplace/category_detail.html",
+        context
+    )
+
+
+
+
 
 def nft_trending(request):
     #    Display trending NFTs based on completed purchases.

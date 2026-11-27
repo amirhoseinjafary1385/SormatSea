@@ -1,9 +1,62 @@
-{% extends "marketplace/base.html" %}
+
+{% extends "base.html" %}
 
 {% block content %}
-<div class="container">
-    <h1>{{ category.name }}</h1>
+
+<div class="container mt-5">
+
+    <h2>{{ category.name }}</h2>
+
     <p>{{ category.description }}</p>
-    <!-- <a href="#" class="list-group-item list-group-item-action" aria-label="View NFT Art">NFT Art</a> -->
+
+    <h4 class="mt-4">NFT Collection</h4>
+
+    <div class="row">
+
+        {% for nft in nfts %}
+
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+
+                {% if nft.image %}
+                <img
+                    src="{{ nft.image.url }}"
+                    class="card-img-top"
+                    alt="{{ nft.name }}"
+                    style="height: 250px; object-fit: cover;"
+                >
+                {% endif %}
+
+                <div class="card-body">
+
+                    <h5>{{ nft.name }}</h5>
+
+                    <p>{{ nft.description|truncatewords:15 }}</p>
+
+                    <p>
+                        Price: {{ nft.price_irt }} IRT
+                    </p>
+
+                    <a
+                        href="{% url 'marketplace:nft_detail' nft.slug %}"
+                        class="btn btn-primary"
+                    >
+                        View NFT
+                    </a>
+
+                </div>
+            </div>
+        </div>
+
+        {% empty %}
+
+        <p>No NFTs found in this category.</p>
+
+        {% endfor %}
+
+    </div>
+
 </div>
+
 {% endblock %}
+                    

@@ -82,7 +82,7 @@ urlpatterns = [
     path("categories/", views.category_list, name="category_list"),
     path("category/<slug:slug>/", views.category_detail_by_slug, name="category_detail_by_slug"),
     path("category/<int:category_id>/", views.category_detail, name="category_detail"),
-    path("subcategory/<slug:slug>/", views.subcategory_detail, name="subcategory_detail"),
+   # path("subcategory/<slug:slug>/", views.subcategory_detail, name="subcategory_detail"),
     
     # ============================================
     # SHOPPING CART
@@ -92,8 +92,7 @@ urlpatterns = [
     path("cart/remove/<int:nft_id>/", views.remove_from_cart, name="remove_from_cart"),
     path("cart/update/<int:nft_id>/", views.update_cart_item, name="update_cart_item"),
     path("cart/clear/", views.clear_cart, name="clear_cart"),
-    path("cart/checkout/", views.cart_checkout, name="cart_checkout"),
-    
+    path("cart/checkout/", views.checkout, name="cart_checkout"),    
     # ============================================
     # CHECKOUT & PAYMENT
     # ============================================
@@ -103,7 +102,7 @@ urlpatterns = [
     
     # Payment Flow
     path("payment/initiate/<int:nft_id>/", views.initiate_payment, name="initiate_payment"),
-    path("payment/initiate/cart/", views.initiate_cart_payment, name="initiate_cart_payment"),
+    path("payment/initiate/cart/", views.initiate_payment, name="initiate_cart_payment"),
     path("payment/verify/", views.payment_verify, name="payment_verify"),
     path("payment/webhook/", views.payment_webhook, name="payment_webhook"),
     path("payment/apply-coupon/", views.apply_coupon, name="apply_coupon"),
