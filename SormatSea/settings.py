@@ -17,10 +17,20 @@ DEBUG = True
 ALLOWED_HOSTS = []
 
 # Extension Bank Melli
+IRANIAN_PAYMENT  = {
+    "default-gateway": "zarinpal",
+    "zarinpal0": {
+        "merchant_id": "#",
+
+    },
+    "currency": "toman",
+}
+
 
 BANK_MELLI_MERCHANT_ID = "merchant_id"
+
 BANK_MELLI_TERMINAL_ID = "terminal_id"
-BANK_MELLI_API_URL = "https://bankmelli.com/pg/services/rest/"
+BANK_MELLI_API_URL = "https://bankmelli.com/pg/v1/payment/request.json"
 BANK_MELLI_PAYMENT_URL = "https://bankmelli.com/pg/StartPay"
 
 
