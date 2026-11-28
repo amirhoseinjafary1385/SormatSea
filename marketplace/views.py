@@ -21,6 +21,54 @@ from .models import NFT, CartItem
 from django.http import HttpResponse
 from django.views.decorators.csrf import csrf_exempt
 
+
+
+def legal_view(request):
+    return render(request, 'marketplace/legal_review.html')
+
+
+
+@login_required
+def nft_edit(request, slug):
+    nft = get_object_or_404(NFT, slug=slug)
+
+    if nft.owner != request.user:
+        messages.error(request, "You Are not allowed to edit this NFT!")
+        return redirect("marketplace:nft_detail", slug=nft.slug)
+
+    if request.method == "POST":
+        form =  NFTForm(
+            request.POST,
+            request.FILES,
+            instance= nft
+        )
+
+        if form.is_valid():
+            form.save()
+            messages.success(request, "NFT updated successfully!")
+            return redirect(
+                "marketplace:nft_detail",
+                slug = nft.slug
+            )
+    else:
+        form = NFTForm(instance=nft)
+
+
+    return render(
+        request, 
+        "marketplace/nft_edit.html",
+        {
+            "form": form,
+            "nft": nft,
+            "title": "Edit NFT",
+
+        }
+
+    )
+
+
+
+
 @login_required
 def wallet_disconnect(request):
     if 'wallet_address' in request.session:

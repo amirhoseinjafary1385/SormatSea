@@ -1,19 +1,132 @@
-{%extends "marketplace/base.html"%}
 
-{% if category_list %}
-	<h2>Categories</h2>
-    <ul>
-        {% for category in category_list %}
-            <li>{{ category.name }}</li>
-        {% endfor %}
-    </ul>
-{% endif %}
+{% extends "marketplace/base.html" %}
 
-{% if subcategory_list %}
-    <h2>Products</h2>
-    <ul>
-        {% for product in subcategory_list %}
-            <li>{{ product.name }}</li>
-        {% endfor %}
-    </ul>
-{%endif%}
+{% block content %}
+
+<div class="container py-5">
+
+    <!-- Page Header -->
+    <div class="text-center mb-5">
+        <h1 class="fw-bold">SormatSea Marketplace</h1>
+        <p class="text-muted">
+            Explore categories and discover digital collectibles.
+        </p>
+    </div>
+
+    <!-- Categories -->
+    {% if category_list %}
+    <section class="mb-5">
+
+        <h2 class="fw-bold mb-4">Categories</h2>
+
+        <div class="row g-3">
+
+            {% for category in category_list %}
+            <div class="col-6 col-md-4 col-lg-3">
+
+                <div class="card h-100 shadow-sm border-0">
+
+                    <div class="card-body text-center">
+
+                        <h5 class="card-title fw-bold">
+                            {{ category.name }}
+                        </h5>
+
+                        {% if category.description %}
+                        <p class="text-muted small">
+                            {{ category.description|truncatewords:12 }}
+                        </p>
+                        {% endif %}
+
+                        <a href="{% url 'marketplace:category_detail_by_slug' slug=category.slug %}"
+                           class="btn btn-outline-primary btn-sm">
+                            Explore Category
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+            {% endfor %}
+
+        </div>
+
+    </section>
+    {% endif %}
+
+
+    <!-- Products -->
+    {% if subcategory_list %}
+    <section class="mt-5">
+
+        <h2 class="fw-bold mb-4">Products</h2>
+
+        <div class="row g-4">
+
+            {% for product in subcategory_list %}
+            <div class="col-6 col-md-4 col-lg-3">
+
+                <div class="card h-100 shadow-sm border-0">
+
+                    {% if product.image %}
+                    <img src="{{ product.image.url }}"
+                         class="card-img-top"
+                         alt="{{ product.name }}"
+                         style="height: 220px; object-fit: cover;">
+                    {% else %}
+                    <div class="bg-light d-flex align-items-center justify-content-center"
+                         style="height: 220px;">
+                        <span class="text-muted">No Image</span>
+                    </div>
+                    {% endif %}
+
+                    <div class="card-body">
+
+                        <h5 class="card-title fw-bold">
+                            {{ product.name }}
+                        </h5>
+
+                        <p class="text-muted small">
+                            {{ product.description|truncatewords:12 }}
+                        </p>
+
+                        {% if product.price %}
+                        <p class="fw-bold text-primary">
+                            {{ product.price }} IRT
+                        </p>
+                        {% endif %}
+
+                        <a href="{{ product.get_absolute_url }}"
+                           class="btn btn-primary btn-sm w-100">
+                            View Product
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+            {% endfor %}
+
+        </div>
+
+    </section>
+    {% endif %}
+
+
+    <!-- Empty State -->
+    {% if not category_list and not subcategory_list %}
+
+    <div class="alert alert-info text-center py-5">
+        <h4>No products available</h4>
+        <p class="mb-0">
+            There are currently no categories or products to display.
+        </p>
+    </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,185 @@
+
+{% extends "marketplace/base.html" %}
+
+{% block title %}Legal Review | SormatSea{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+
+    <div class="text-center mb-5">
+        <span class="badge bg-primary mb-3">SormatSea Legal Center</span>
+        <h1 class="display-4 fw-bold">Legal Review</h1>
+        <p class="text-muted">
+            Terms, responsibilities, and legal information for our NFT marketplace.
+        </p>
+        <small class="text-muted">Last updated: November 28, 2026</small>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body p-4">
+                    <h3>1. Introduction</h3>
+                    <p>
+                        Welcome to SormatSea.io. These legal terms explain
+                        the rules and responsibilities associated with using
+                        our NFT marketplace.
+                    </p>
+                    <p>
+                        By accessing or using SormatSea, you agree to follow
+                        the applicable terms and policies described on this page.
+                    </p>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body p-4">
+                    <h3>2. NFT Ownership and Intellectual Property</h3>
+                    <ul>
+                        <li>Users must have the necessary rights to upload and sell NFTs.</li>
+                        <li>Purchasing an NFT does not automatically transfer copyright.</li>
+                        <li>Creators retain their intellectual property rights unless separately transferred through a valid agreement.</li>
+                        <li>Users must not upload stolen, copyrighted, or unauthorized content.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body p-4">
+                    <h3>3. Payments and Transactions  | همزمان متصل به درگاه پرداخت ایرانی  ZarinPal © </h3>
+                    <p>
+                        SormatSea provides marketplace payment functionality
+                        for eligible NFT purchases.
+                    </p>
+                    <ul>
+                        <li>Users must provide accurate payment information.</li>
+                        <li>Payments may be processed through third-party payment providers.</li>
+                        <li>Transaction confirmation depends on successful payment verification.</li>
+                        <li>Users should retain their payment receipts and transaction references.</li>
+                        <li>Users must not attempt fraudulent payments or manipulate transactions.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body p-4">
+                    <h3>4. Wallet Connections and Blockchain</h3>
+                    <p>
+                        SormatSea may support connections to third-party
+                        cryptocurrency wallets. | Web3
+                    </p>
+                    <ul>
+                        <li>Users are responsible for securing their wallet credentials.</li>
+                        <li>Never share your private keys or recovery phrases.</li>
+                        <li>Blockchain transactions may be irreversible.</li>
+                        <li>Network fees may apply to blockchain transactions.</li>
+                        <li>SormatSea does not guarantee blockchain network availability.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body p-4">
+                    <h3>5. Refunds and Cancellations</h3>
+                    <p>
+                        Refund eligibility depends on the payment method,
+                        transaction status, applicable consumer protection
+                        laws, and the circumstances of the purchase.
+                    </p>
+                    <p>
+                        Blockchain transactions cannot ordinarily be reversed
+                        by SormatSea. Contact the marketplace support team
+                        regarding payment problems.
+                    </p>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body p-4">
+                    <h3>6. Prohibited Activities</h3>
+                    <ul>
+                        <li>Fraudulent transactions.</li>
+                        <li>Uploading illegal or unauthorized digital content.</li>
+                        <li>Impersonating other users or creators.</li>
+                        <li>Attempting to compromise marketplace security.</li>
+                        <li>Using the platform for money laundering or other unlawful activities.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body p-4">
+                    <h3>7. Marketplace Responsibilities</h3>
+                    <p>
+                        SormatSea aims to provide a reliable environment
+                        for discovering, creating, and purchasing NFTs.
+                    </p>
+                    <p>
+                        However, the marketplace cannot guarantee uninterrupted
+                        service, uninterrupted blockchain availability,
+                        continuous payment-provider availability, or the
+                        market value of digital assets.
+                    </p>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body p-4">
+                    <h3>8. Account Suspension</h3>
+                    <p>
+                        SormatSea may restrict or suspend accounts involved
+                        in fraudulent activity, security violations, or
+                        violations of applicable marketplace policies,
+                        subject to applicable law.
+                    </p>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body p-4">
+                    <h3>9. Changes to These Terms</h3>
+                    <p>
+                        We may update these legal terms as our marketplace
+                        develops. Updated versions will be published on
+                        this page with a revised update date.
+                    </p>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body p-4">
+                    <h3>10. Contact and Legal Questions</h3>
+                    <p>
+                        For questions about marketplace transactions,
+                        account issues, or these terms, please contact
+                        the SormatSea support team through the official
+                        contact channels provided on our website.
+                    </p>
+                </div>
+            </div>
+
+            <div class="alert alert-info mt-4">
+                <strong>Important:</strong>
+                This page provides general marketplace terms and is not
+                a substitute for legal advice. These terms should be
+                reviewed by a qualified legal professional before
+                being treated as binding terms of service.
+            </div>
+
+            <div class="text-center mt-4">
+                <a href="{% url 'marketplace:privacy' %}"
+                   class="btn btn-outline-primary me-2">
+                    Privacy Policy
+                </a>
+
+                <a href="{% url 'marketplace:nft_list' %}"
+                   class="btn btn-primary">
+                    Back to Marketplace
+                </a>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}
